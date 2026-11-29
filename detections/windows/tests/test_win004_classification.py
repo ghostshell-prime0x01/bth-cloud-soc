@@ -92,7 +92,8 @@ def test_unquoted_powershell_compatibility():
 
     result = classify_service_installation(event)
 
-    assert result["status"] == "suspicious"
+    assert result["status"] == "ambiguous"
+    assert result["reason"] == "unquoted_executable_path"
     assert "powershell_encoded_command" in result["indicators"]
 
 def test_ambiguous_program_files_x86():
@@ -160,6 +161,26 @@ def test_unquoted_powershell_path_reports_uncertainty():
     assert result["reason"] == "unquoted_executable_path"
     assert "powershell_encoded_command" in result["indicators"]
 
+def test_unquoted_non_exe_path_with_spaces():
+    event = make_event(
+        r"C:\Custom Tools\Vendor\service.com -service"
+    )
+
+    result = classify_service_installation(event)
+
+    assert result["status"] == "ambiguous", result
+    assert result["reason"] == "unquoted_executable_path"
+
+def test_unquoted_scr_path_with_spaces():
+    event = make_event(
+        r"C:\Custom Tools\Vendor\service.scr -service"
+    )
+
+    result = classify_service_installation(event)
+
+    assert result["status"] == "ambiguous", result
+    assert result["reason"] == "unquoted_executable_path"
+
 TESTS = [
     test_suspicious_service,
     test_no_indicators,
@@ -173,6 +194,8 @@ TESTS = [
     test_malformed_trailing_quote,
     test_unsupported_unquoted_path_with_spaces,
     test_unquoted_powershell_path_reports_uncertainty,
+    test_unquoted_non_exe_path_with_spaces,
+    test_unquoted_scr_path_with_spaces,
 ]
 
 

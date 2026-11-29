@@ -296,34 +296,42 @@ def classify_service_installation(event):
 
     command = image_path.strip()
 
-    # Recognize the narrow unquoted-path ambiguity policy
-    # established in Checkpoint 9B.
-    lower_command = command.lower()
+    # Reject malformed quoting before evaluating path ambiguity.
+    if command.count('"') % 2 != 0:
+        return result("invalid", "malformed_command")
 
-    program_files_prefixes = (
-        "c:\\program files\\",
-        "c:\\program files (x86)\\",
+    # Identify an executable candidate ending in .exe.
+    executable_match = re.match(
+        r"^(.+?\.(?:exe|com|scr))(?=\s|$)",
+        command,
+        flags=re.IGNORECASE,
     )
 
-    if (
+    unquoted_path_with_spaces = (
         not command.startswith('"')
-        and lower_command.startswith(program_files_prefixes)
-    ):
-        parsed = parse_command(command)
+        and executable_match is not None
+        and " " in executable_match.group(1)
+    )
 
-        if parsed is None and command.count('"') % 2 == 0:
-            return result(
-                "ambiguous",
-                "unquoted_executable_path",
-            )
+    if unquoted_path_with_spaces:
+        # Retain available indicators without asserting
+        # that Windows will resolve this exact executable.
+        indicators = []
 
-    # Reject malformed or unsupported command syntax.
+        if is_encoded_powershell(command):
+            indicators.append("powershell_encoded_command")
+
+        return result(
+            "ambiguous",
+            "unquoted_executable_path",
+            indicators,
+        )
+
     parsed = parse_command(command)
 
     if parsed is None:
         return result("invalid", "malformed_command")
 
-    # Reuse the existing detection logic.
     finding = analyze_service_installation(event)
 
     if finding is not None:
