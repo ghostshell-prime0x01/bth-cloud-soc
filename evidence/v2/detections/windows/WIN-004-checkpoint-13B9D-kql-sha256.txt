@@ -1,0 +1,1 @@
+7bec38741a611651755e8d3eac94821347e71a632be36c42c49cbc8eba699d8c  detections/windows/tests/kql/WIN-004-canonical-export-test.kql

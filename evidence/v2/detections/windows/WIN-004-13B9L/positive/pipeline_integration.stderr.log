@@ -1,0 +1,11 @@
+test_01_matching_synthetic_records_pass (__main__.TestWIN004PipelineIntegration.test_01_matching_synthetic_records_pass) ... ok
+test_02_reason_mismatch_detected (__main__.TestWIN004PipelineIntegration.test_02_reason_mismatch_detected) ... ok
+test_03_classification_mismatch_detected (__main__.TestWIN004PipelineIntegration.test_03_classification_mismatch_detected) ... ok
+test_04_missing_fixture_rejected (__main__.TestWIN004PipelineIntegration.test_04_missing_fixture_rejected) ... ok
+test_05_duplicate_fixture_rejected (__main__.TestWIN004PipelineIntegration.test_05_duplicate_fixture_rejected) ... ok
+test_06_unknown_indicator_rejected (__main__.TestWIN004PipelineIntegration.test_06_unknown_indicator_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.009s
+
+OK

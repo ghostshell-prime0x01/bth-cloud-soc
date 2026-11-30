@@ -1,0 +1,14 @@
+test_01_valid_record (__main__.TestWIN004ExportContract.test_01_valid_record) ... ok
+test_02_missing_required_field (__main__.TestWIN004ExportContract.test_02_missing_required_field) ... ok
+test_03_unknown_classification (__main__.TestWIN004ExportContract.test_03_unknown_classification) ... ok
+test_04_unknown_reason (__main__.TestWIN004ExportContract.test_04_unknown_reason) ... ok
+test_05_unknown_indicator (__main__.TestWIN004ExportContract.test_05_unknown_indicator) ... ok
+test_06_invalid_indicator_type (__main__.TestWIN004ExportContract.test_06_invalid_indicator_type) ... ok
+test_07_empty_fixture_id (__main__.TestWIN004ExportContract.test_07_empty_fixture_id) ... ok
+test_08_empty_service_name (__main__.TestWIN004ExportContract.test_08_empty_service_name) ... ok
+test_09_non_object_record (__main__.TestWIN004ExportContract.test_09_non_object_record) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK

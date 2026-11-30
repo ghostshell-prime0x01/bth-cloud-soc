@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "checkpoint": "13B.9I",
+  "scope": "offline_supporting_regression",
+  "started_at": "2026-11-30T03:09:10.504899+00:00",
+  "finished_at": "2026-11-30T03:09:11.065097+00:00",
+  "status": "failed",
+  "exit_code": 1,
+  "expected_tests": 55,
+  "reported_tests_run": 55,
+  "suites": [
+    {
+      "suite": "export_contract",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "detections/windows/tests/test_win004_export_contract.py"
+      ],
+      "status": "failed",
+      "exit_code": 1,
+      "expected_tests": 9,
+      "tests_run": 9,
+      "problems": [
+        "Suite exited with status 1",
+        "Missing clean unittest result"
+      ],
+      "stdout_log": "export_contract.stdout.log",
+      "stderr_log": "export_contract.stderr.log"
+    },
+    {
+      "suite": "kql_parity_unit",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "detections/windows/tests/test_win004_kql_parity_unit.py"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 15,
+      "tests_run": 15,
+      "problems": [],
+      "stdout_log": "kql_parity_unit.stdout.log",
+      "stderr_log": "kql_parity_unit.stderr.log"
+    },
+    {
+      "suite": "kql_static",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "detections/windows/tests/test_win004_kql_static.py"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 10,
+      "tests_run": 10,
+      "problems": [],
+      "stdout_log": "kql_static.stdout.log",
+      "stderr_log": "kql_static.stderr.log"
+    },
+    {
+      "suite": "kql_ingest",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "detections/windows/tests/test_win004_kql_ingest.py"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 10,
+      "tests_run": 10,
+      "problems": [],
+      "stdout_log": "kql_ingest.stdout.log",
+      "stderr_log": "kql_ingest.stderr.log"
+    },
+    {
+      "suite": "semantic_review",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "detections/windows/tests/test_win004_semantic_review.py"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 5,
+      "tests_run": 5,
+      "problems": [],
+      "stdout_log": "semantic_review.stdout.log",
+      "stderr_log": "semantic_review.stderr.log"
+    },
+    {
+      "suite": "pipeline_integration",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "detections/windows/tests/test_win004_pipeline_integration.py"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 6,
+      "tests_run": 6,
+      "problems": [],
+      "stdout_log": "pipeline_integration.stdout.log",
+      "stderr_log": "pipeline_integration.stderr.log"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "fixture_id": "WIN004-001",
+    "service_name": "Service-A",
+    "image_path": "C:\\Users\\Public\\agent.exe",
+    "expected_status": "suspicious",
+    "actual_status": "suspicious",
+    "reason": "detection_indicators",
+    "indicators": [
+      "\\users\\public\\"
+    ],
+    "passed": true
+  },
+  {
+    "fixture_id": "WIN004-002",
+    "service_name": "Service-B",
+    "image_path": "C:\\Windows\\System32\\svchost.exe",
+    "expected_status": "no_indicators",
+    "actual_status": "no_indicators",
+    "reason": "no_matching_indicators",
+    "indicators": [],
+    "passed": true
+  },
+  {
+    "fixture_id": "WIN004-003",
+    "service_name": "Service-C",
+    "image_path": "C:\\Custom Tools\\Vendor\\service.scr -service",
+    "expected_status": "ambiguous",
+    "actual_status": "ambiguous",
+    "reason": "unquoted_executable_path",
+    "indicators": [],
+    "passed": true
+  },
+  {
+    "fixture_id": "WIN004-004",
+    "service_name": "Service-D",
+    "image_path": "\"C:\\Users\\Public\\agent.exe\" -service",
+    "expected_status": "suspicious",
+    "actual_status": "suspicious",
+    "reason": "detection_indicators",
+    "indicators": [
+      "\\users\\public\\"
+    ],
+    "passed": true
+  },
+  {
+    "fixture_id": "WIN004-005",
+    "service_name": "Service-E",
+    "image_path": "\"C:\\Users\\Public\\agent.exe -service",
+    "expected_status": "invalid",
+    "actual_status": "invalid",
+    "reason": "malformed_command",
+    "indicators": [],
+    "passed": true
+  },
+  {
+    "fixture_id": "WIN004-006",
+    "service_name": "Service-F",
+    "image_path": "",
+    "expected_status": "invalid",
+    "actual_status": "invalid",
+    "reason": "invalid_image_path",
+    "indicators": [],
+    "passed": true
+  }
+]

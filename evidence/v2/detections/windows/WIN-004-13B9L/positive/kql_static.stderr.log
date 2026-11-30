@@ -1,0 +1,15 @@
+test_01_uses_synthetic_datatable (__main__.TestWIN004KQLStatic.test_01_uses_synthetic_datatable) ... ok
+test_02_contains_all_fixture_ids (__main__.TestWIN004KQLStatic.test_02_contains_all_fixture_ids) ... ok
+test_03_has_classification_logic (__main__.TestWIN004KQLStatic.test_03_has_classification_logic) ... ok
+test_04_has_reason_logic (__main__.TestWIN004KQLStatic.test_04_has_reason_logic) ... ok
+test_05_has_indicator_logic (__main__.TestWIN004KQLStatic.test_05_has_indicator_logic) ... ok
+test_06_sorts_indicators (__main__.TestWIN004KQLStatic.test_06_sorts_indicators) ... ok
+test_07_has_canonical_export_fields (__main__.TestWIN004KQLStatic.test_07_has_canonical_export_fields) ... ok
+test_08_has_ambiguity_detection (__main__.TestWIN004KQLStatic.test_08_has_ambiguity_detection) ... ok
+test_09_has_malformed_quote_detection (__main__.TestWIN004KQLStatic.test_09_has_malformed_quote_detection) ... ok
+test_10_uses_explicit_executable_selection (__main__.TestWIN004KQLStatic.test_10_uses_explicit_executable_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK

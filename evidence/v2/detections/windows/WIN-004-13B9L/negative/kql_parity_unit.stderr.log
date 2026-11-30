@@ -1,0 +1,20 @@
+test_01_matching_results_pass (__main__.TestWIN004ParityHarness.test_01_matching_results_pass) ... ok
+test_02_missing_kql_fixture (__main__.TestWIN004ParityHarness.test_02_missing_kql_fixture) ... ok
+test_03_unexpected_kql_fixture (__main__.TestWIN004ParityHarness.test_03_unexpected_kql_fixture) ... ok
+test_04_classification_mismatch (__main__.TestWIN004ParityHarness.test_04_classification_mismatch) ... ok
+test_05_indicator_mismatch (__main__.TestWIN004ParityHarness.test_05_indicator_mismatch) ... ok
+test_06_service_name_mismatch (__main__.TestWIN004ParityHarness.test_06_service_name_mismatch) ... ok
+test_07_duplicate_fixture_ids (__main__.TestWIN004ParityHarness.test_07_duplicate_fixture_ids) ... ok
+test_08_missing_fixture_id (__main__.TestWIN004ParityHarness.test_08_missing_fixture_id) ... ok
+test_09_malformed_json (__main__.TestWIN004ParityHarness.test_09_malformed_json) ... ok
+test_10_invalid_indicator_structure (__main__.TestWIN004ParityHarness.test_10_invalid_indicator_structure) ... ok
+test_11_unknown_indicator_rejected (__main__.TestWIN004ParityHarness.test_11_unknown_indicator_rejected) ... ok
+test_12_unknown_classification_rejected (__main__.TestWIN004ParityHarness.test_12_unknown_classification_rejected) ... ok
+test_13_reason_mismatch_detected (__main__.TestWIN004ParityHarness.test_13_reason_mismatch_detected) ... ok
+test_14_missing_reason_rejected (__main__.TestWIN004ParityHarness.test_14_missing_reason_rejected) ... ok
+test_15_unknown_reason_rejected (__main__.TestWIN004ParityHarness.test_15_unknown_reason_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.004s
+
+OK

@@ -1,0 +1,9 @@
+Evidence directory: /tmp/win004-13b9l.8DPp6acm/negative/WIN-004-13B9I-20261130T030910Z-uv3bpcck
+export_contract: failed
+kql_parity_unit: passed
+kql_static: passed
+kql_ingest: passed
+semantic_review: passed
+pipeline_integration: passed
+Summary: /tmp/win004-13b9l.8DPp6acm/negative/WIN-004-13B9I-20261130T030910Z-uv3bpcck/summary.json
+Runner process exit status: 1

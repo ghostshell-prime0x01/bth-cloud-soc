@@ -1,0 +1,102 @@
+
+//
+// WIN-004 — Canonical Synthetic KQL Export
+// Checkpoint 13B.9D
+//
+// Purpose:
+// Exercise a six-fixture classification/export contract.
+//
+// Status: Offline design candidate.
+// KQL runtime execution: NOT VERIFIED.
+//
+// This is a targeted fixture query, not the complete
+// WIN-004 detection implementation.
+//
+
+let Fixtures = datatable(
+    FixtureId:string,
+    ServiceName:string,
+    ImagePath:string
+)
+[
+    "WIN004-001", "Service-A",
+    @"C:\Users\Public\agent.exe",
+
+    "WIN004-002", "Service-B",
+    @"C:\Windows\System32\svchost.exe",
+
+    "WIN004-003", "Service-C",
+    @"C:\Custom Tools\Vendor\service.scr -service",
+
+    "WIN004-004", "Service-D",
+    @"""C:\Users\Public\agent.exe"" -service",
+
+    "WIN004-005", "Service-E",
+    @"""C:\Users\Public\agent.exe -service",
+
+    "WIN004-006", "Service-F",
+    ""
+];
+Fixtures
+| extend Command = trim(@"\s+", ImagePath)
+| extend QuoteCount =
+    strlen(Command) - strlen(replace_string(Command, '"', ''))
+| extend MalformedQuote = QuoteCount % 2 != 0
+| extend UnquotedExecutable = extract(
+    @"^(.+?\.(?:exe|com|scr))(?=\s|$)",
+    1,
+    Command
+)
+| extend UnquotedPathWithSpaces =
+    not(Command startswith '"')
+    and isnotempty(UnquotedExecutable)
+    and UnquotedExecutable contains " "
+| extend QuotedExecutable = extract(
+    '^"([^"]+\\.(?:exe|com|scr))"',
+    1,
+    Command
+)
+| extend Executable = iff(
+    Command startswith '"',
+    QuotedExecutable,
+    UnquotedExecutable
+)
+| extend ExecutableLower = tolower(Executable)
+| extend PathIndicators = pack_array(
+    iff(ExecutableLower contains @"\users\public\",
+        @"\users\public\", ""),
+    iff(ExecutableLower contains @"\appdata\",
+        @"\appdata\", ""),
+    iff(ExecutableLower contains @"\temp\",
+        @"\temp\", ""),
+    iff(ExecutableLower contains @"\tmp\",
+        @"\tmp\", "")
+)
+| extend Indicators = set_difference(
+    PathIndicators,
+    dynamic([""])
+)
+| extend Indicators = array_sort_asc(Indicators)
+| extend Classification = case(
+    isempty(Command), "invalid",
+    MalformedQuote, "invalid",
+    UnquotedPathWithSpaces, "ambiguous",
+    isempty(Executable), "invalid",
+    array_length(Indicators) > 0, "suspicious",
+    "no_indicators"
+)
+| extend Reason = case(
+    isempty(Command), "invalid_image_path",
+    MalformedQuote, "malformed_command",
+    UnquotedPathWithSpaces, "unquoted_executable_path",
+    isempty(Executable), "malformed_command",
+    Classification == "suspicious", "detection_indicators",
+    "no_matching_indicators"
+)
+| project
+    fixture_id = FixtureId,
+    service_name = ServiceName,
+    classification = Classification,
+    reason = Reason,
+    indicators = Indicators
+| order by fixture_id asc

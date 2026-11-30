@@ -1,0 +1,10 @@
+test_01_fixture_inventory (__main__.TestWIN004SemanticBaseline.test_01_fixture_inventory) ... ok
+test_02_classifications (__main__.TestWIN004SemanticBaseline.test_02_classifications) ... ok
+test_03_reason_codes (__main__.TestWIN004SemanticBaseline.test_03_reason_codes) ... ok
+test_04_indicators (__main__.TestWIN004SemanticBaseline.test_04_indicators) ... ok
+test_05_reference_pass_flags (__main__.TestWIN004SemanticBaseline.test_05_reference_pass_flags) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

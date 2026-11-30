@@ -1,0 +1,33 @@
+
+//
+// WIN-004 — Synthetic Telemetry Normalization Test
+// Checkpoint 13B.1
+// Status: NOT EXECUTED IN AZURE
+//
+
+let SyntheticEvents = datatable(
+    FixtureId:string,
+    EventID:int,
+    Computer:string,
+    EventData:string
+)
+[
+    "WIN004-001", 7045, "BTH-WIN-TEST01",
+    '<EventData><Data Name="ServiceName">Service-A</Data><Data Name="ImagePath">C:\Users\Public\agent.exe</Data></EventData>',
+
+    "WIN004-002", 7045, "BTH-WIN-TEST01",
+    '<EventData><Data Name="ServiceName">Service-B</Data><Data Name="ImagePath">C:\Windows\System32\svchost.exe</Data></EventData>'
+];
+SyntheticEvents
+| where EventID == 7045
+| extend ParsedData = parse_xml(EventData)
+| mv-expand DataItem = ParsedData.EventData.Data
+| extend
+    FieldName = tostring(DataItem["@Name"]),
+    FieldValue = tostring(DataItem["#text"])
+| summarize
+    ServiceName = take_anyif(FieldValue, FieldName == "ServiceName"),
+    ImagePath = take_anyif(FieldValue, FieldName == "ImagePath")
+    by FixtureId, Computer, EventID
+| project FixtureId, Computer, EventID, ServiceName, ImagePath
+| order by FixtureId asc

@@ -1,0 +1,15 @@
+test_01_valid_record (__main__.TestWIN004KQLIngest.test_01_valid_record) ... ok
+test_02_duplicate_fixture (__main__.TestWIN004KQLIngest.test_02_duplicate_fixture) ... ok
+test_03_missing_fixture (__main__.TestWIN004KQLIngest.test_03_missing_fixture) ... ok
+test_04_unexpected_fixture (__main__.TestWIN004KQLIngest.test_04_unexpected_fixture) ... ok
+test_05_missing_field (__main__.TestWIN004KQLIngest.test_05_missing_field) ... ok
+test_06_extra_field (__main__.TestWIN004KQLIngest.test_06_extra_field) ... ok
+test_07_unknown_indicator (__main__.TestWIN004KQLIngest.test_07_unknown_indicator) ... ok
+test_08_unknown_reason (__main__.TestWIN004KQLIngest.test_08_unknown_reason) ... ok
+test_09_non_array_export (__main__.TestWIN004KQLIngest.test_09_non_array_export) ... ok
+test_10_non_object_record (__main__.TestWIN004KQLIngest.test_10_non_object_record) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK
