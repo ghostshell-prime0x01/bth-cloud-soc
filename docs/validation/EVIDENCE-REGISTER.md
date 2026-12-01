@@ -336,3 +336,10 @@ environment inventory before live validation.
 7. Capture fresh live-validation evidence.
 
 **Production readiness:** Not established.
+
+
+## V2 offline detection evidence
+
+| Detection | Artifacts | Verified result | Pending validation |
+| --- | --- | --- | --- |
+| WIN-005 — Suspicious Scheduled Task Creation | [Detection specification](../../detections/windows/WIN-005-SUSPICIOUS-SCHEDULED-TASK-CREATION.md), [offline regression log](../../evidence/v2/detections/windows/WIN-005-offline-regression.txt), [Python reference findings](../../evidence/v2/detections/windows/WIN-005-kql-reference-results.json) | 22 local tests passed. The runner matched three saved Python findings and returned exit status 1 when an action index was deliberately changed. | KQL fixture execution, raw task XML conversion and action-order verification, Python/KQL runtime parity, and live Azure telemetry validation. |

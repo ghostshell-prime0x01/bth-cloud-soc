@@ -1,0 +1,157 @@
+// WIN-005 — Synthetic normalized-event parity fixture.
+// KQL runtime execution pending.
+// WIN005-001 expects one flagged match at action index 1.
+
+let Fixtures = datatable(
+    fixture_id: string,
+    event_id: long,
+    host: string,
+    timestamp: string,
+    task_name: string,
+    creator_sid: dynamic,
+    creator_account: dynamic,
+    task_status: string,
+    action_context: string,
+    principals: dynamic,
+    actions: dynamic,
+    path_writability: dynamic,
+    user_privilege: dynamic
+)
+[
+    "WIN005-001",
+    4698,
+    "workstation-01.example.test",
+    "2026-11-30T15:00:00Z",
+    @"\Example Vendor\Inventory",
+    dynamic(null),
+    @"EXAMPLE\deployment_operator",
+    "parsed",
+    "InventoryAccount",
+    dynamic([
+        {
+            "id": "InventoryAccount",
+            "user_id": "EXAMPLE\\svc_inventory",
+            "group_id": null,
+            "run_level": "HighestAvailable"
+        }
+    ]),
+    dynamic([
+        {
+            "type": "Exec",
+            "command": "C:\\Program Files\\Example Vendor\\Inventory.exe",
+            "arguments": null,
+            "working_directory": null
+        },
+        {
+            "type": "Exec",
+            "command": "C:\\Example Shared\\Inventory.exe",
+            "arguments": null,
+            "working_directory": null
+        }
+    ]),
+    dynamic({
+        "C:\\Program Files\\Example Vendor\\Inventory.exe": false,
+        "C:\\Example Shared\\Inventory.exe": true
+    }),
+    dynamic({"EXAMPLE\\deployment_operator"),
+
+    "WIN005-002",
+    4698,
+    "workstation-01.example.test",
+    "2026-11-30T15:00:00Z",
+    @"\Example Vendor\Managed Updater",
+    dynamic(null),
+    dynamic(null),
+    "parsed",
+    "UpdaterAccount",
+    dynamic([
+        {
+            "id": "UpdaterAccount",
+            "user_id": "EXAMPLE\\svc_updater",
+            "group_id": null,
+            "run_level": "HighestAvailable"
+        }
+    ]),
+    dynamic([
+        {
+            "type": "Exec",
+            "command": "C:\\Program Files\\Example Vendor\\Updater.exe",
+            "arguments": null,
+            "working_directory": null
+        }
+    ]),
+    dynamic({"C:\\Program Files\\Example Vendor\\Updater.exe": false}),
+    dynamic({"EXAMPLE\\svc_updater": true}),
+
+    "WIN005-003",
+    4698,
+    "workstation-01.example.test",
+    "2026-11-30T15:00:00Z",
+    @"\Example Vendor\Inventory",
+    dynamic(null),
+    dynamic(null),
+    "missing",
+    "",
+    dynamic([]),
+    dynamic([]),
+    dynamic({}),
+    dynamic({})
+];
+Fixtures
+| where event_id == 4698
+| extend
+    principal_rows = iff(array_length(principals) > 0, principals, dynamic([null])),
+    action_rows = iff(array_length(actions) > 0, actions, dynamic([null]))
+| mv-apply principal = principal_rows on (
+    where isnotempty(action_context) and tostring(principal.id) == action_context
+    | summarize
+        principal_count = count(),
+        principal_user_id = take_any(tostring(principal.user_id)),
+        principal_group_id = take_any(principal.group_id)
+)
+| extend privileged = iff(
+    principal_count == 1 and isnotempty(principal_user_id) and isnull(principal_group_id),
+    tobool(user_privilege[principal_user_id]),
+    bool(null)
+)
+| mv-apply with_itemindex=action_index action = action_rows on (
+    extend
+        is_exec = tostring(action.type) == "Exec",
+        command = tostring(action.command)
+    | extend writable = tobool(path_writability[command])
+    | extend
+        is_match = task_status == "parsed" and is_exec
+            and coalesce(writable, false) and coalesce(privileged, false),
+        is_ruled_out = coalesce(writable == false, false)
+            or coalesce(privileged == false, false)
+    | extend is_incomplete = not(is_exec) or (not(is_match) and not(is_ruled_out))
+    | sort by action_index asc
+    | summarize
+        incomplete_count = countif(is_incomplete),
+        matches = make_list_if(
+            bag_pack(
+                "action_index", action_index,
+                "reason", "user_writable_target_with_privileged_principal",
+                "command", command,
+                "principal_user_id", principal_user_id
+            ),
+            is_match
+        )
+)
+| extend status = case(
+    task_status != "parsed", "insufficient_evidence",
+    array_length(matches) > 0, "flagged",
+    incomplete_count > 0, "insufficient_evidence",
+    "no_match"
+)
+| project
+    fixture_id,
+    event_id,
+    host,
+    timestamp,
+    task_name,
+    creator_sid,
+    creator_account,
+    task_status,
+    status,
+    matches

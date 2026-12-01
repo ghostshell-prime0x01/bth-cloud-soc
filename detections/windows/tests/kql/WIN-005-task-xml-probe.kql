@@ -1,0 +1,12 @@
+// WIN-005 — Inspect raw TaskContent before defining KQL normalization.
+// Runtime execution pending.
+
+datatable(fixture_id: string, task_content: string)
+[
+    "XML-001",
+    @'<?xml version="1.0" encoding="UTF-16"?><Task xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task"><Actions Context="InventoryAccount"><Exec><Command>C:\Example Vendor\Inventory.exe</Command><Arguments>--label "Research &amp; Development"</Arguments></Exec></Actions></Task>',
+    "XML-002",
+    @'<Task xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task"><Actions Context="InventoryAccount"><Exec><Command>C:\Example Vendor\First.exe</Command></Exec><ComHandler><ClassId>{11111111-1111-1111-1111-111111111111}</ClassId></ComHandler><Exec><Command>C:\Example Vendor\Last.exe</Command></Exec></Actions></Task>'
+]
+| extend parsed_xml = parse_xml(task_content)
+| project fixture_id, parsed_xml
