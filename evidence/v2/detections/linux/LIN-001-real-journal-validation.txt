@@ -1,0 +1,20 @@
+LIN-001 Debian journal parser validation | 2026-12-01 (America/New_York)
+Model commit: 537a19624a21610522eb53445d159bbc8c478017
+
+A single intentionally unsuccessful SSH password login was made against
+127.0.0.1 on the Debian host. The matching systemd journal entry was read
+as JSON. Relevant fields are reproduced below. The account and hostname
+were replaced and the cursor value was redacted for this evidence file.
+
+{"MESSAGE":"Failed password for redacted-account from 127.0.0.1 port 34472 ssh2","__REALTIME_TIMESTAMP":"1796163975562931","_HOSTNAME":"redacted-host","SYSLOG_IDENTIFIER":"sshd-session","__CURSOR":"redacted-cursor"}
+
+Verification used the original field values as input to detect().
+PASS: One real record produced zero findings and zero skipped records.
+PASS: Four synthetic records alone produced zero findings and zero skipped records.
+PASS: Adding the real record produced exactly one finding with five failures,
+      the expected host, source IP, account and timestamps, and zero skipped records.
+
+The synthetic records shared the same host, source IP and account as the
+real record, with distinct cursors and earlier timestamps in the same window.
+This checks a single loopback password failure format. The threshold run
+combined one real event with four synthetic events.

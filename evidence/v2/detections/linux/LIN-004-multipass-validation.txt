@@ -1,0 +1,17 @@
+LIN-004 live VM validation | 2026-12-01 (America/New_York)
+Collector revision: ac1603d
+
+Source: operator-provided terminal transcript from Ubuntu Multipass on Windows.
+Host: linux-lab
+Account: ubuntu
+Monitored file: /home/ubuntu/.ssh/authorized_keys
+
+Initial capture: initialized, 0 findings.
+After appending one lab Ed25519 public key: compared, 1 finding.
+Repeat capture: compared, 0 findings.
+The finding identified the expected host, account, and path. Its SHA256
+fingerprint exactly matched ssh-keygen output for the lab key.
+
+The transcript shows the commands to remove the test authorization and
+private key. Cleanup was not independently verified. The test exercised
+collection and detection on a live authorized_keys file.

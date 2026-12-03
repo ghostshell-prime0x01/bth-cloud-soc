@@ -1,0 +1,12 @@
+LIN-004 controlled file validation | 2026-12-01 (America/New_York)
+Detection revision: 7e75749
+
+Generated two temporary Ed25519 key pairs and used their public keys to
+modify an isolated authorized_keys file. Read the file before and after
+each change and passed the snapshots to the offline model.
+
+Append generated key: 1 finding, fingerprint matched ssh-keygen
+Reorder keys and add comment: 0 findings
+Remove the added key: 0 findings
+
+The replay used a temporary directory. Live collection remains pending.

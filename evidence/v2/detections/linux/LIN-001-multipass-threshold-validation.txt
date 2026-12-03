@@ -1,0 +1,18 @@
+LIN-001 live threshold validation | 2026-12-01 (America/New_York)
+
+Source: operator-provided Ubuntu Multipass terminal output.
+Host: linux-lab. Account: ubuntu. Source address: 127.0.0.1.
+The VM's regular SSH service recorded pre-authentication disconnects
+for the initial rejected key attempts. A temporary loopback-only SSH
+listener at LogLevel VERBOSE emitted explicit Failed publickey events.
+The replay selected records for one test key and used the real journal
+timestamps and cursors.
+
+Matching real records: 5
+First four: 0 findings, 0 skipped.
+All five: 1 finding, 0 skipped.
+Finding: linux-lab, ubuntu, 127.0.0.1, failure_count=5.
+Journal timestamp span: approximately 257 seconds.
+
+This validates the threshold with real journal data from the lab listener.
+The production telemetry and alert pipeline still require validation.

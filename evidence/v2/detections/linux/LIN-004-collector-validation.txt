@@ -1,0 +1,12 @@
+LIN-004 collector validation | 2026-12-01 (America/New_York)
+Collector revision: ac1603d
+
+No authorized_keys or authorized_keys2 file was present at the default
+paths for the local account. No sshd executable was available to verify
+an alternate configured path. The CLI replay used a temporary directory
+and an OpenSSH-generated Ed25519 public key.
+
+Initial empty file: 0 findings
+Missing source: nonzero exit, no output, baseline unchanged
+Restored file containing a new key: 1 finding matching ssh-keygen
+Repeat capture: 0 findings

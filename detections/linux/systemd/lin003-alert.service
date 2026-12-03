@@ -1,0 +1,10 @@
+[Unit]
+Description=Export unexpected sudo elevation alerts
+
+[Service]
+Type=oneshot
+StateDirectory=lin003
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ExecStart=/bin/bash -o pipefail -c '/usr/bin/journalctl --since "-1 hour" -t sudo --no-pager -o json | /usr/bin/python3 -B /opt/lin003/lin003_alert.py --baseline /etc/lin003/operator-baseline.json --database /var/lib/lin003/alerts.sqlite3'

@@ -1,0 +1,14 @@
+LIN-003 local sudo journal validation | 2026-12-01 (America/New_York)
+Detection revision: 5c51eaf
+
+Sample: latest 50 locally readable records from journalctl -q -t sudo -o json -n 50.
+The replay consumed decoded records directly. Raw messages and identities were omitted from the evidence.
+
+Journal records sampled: 50
+Accepted sudo messages parsed: 16
+Eligible non-root to root records: 16
+Findings on monitored hosts with empty operator sets: 16
+Findings with the observed operators included for replay: 0
+
+The replay baseline was derived from the sample for a suppression check.
+An independently approved operator list is still needed for alerting.

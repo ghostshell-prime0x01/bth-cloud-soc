@@ -1,0 +1,12 @@
+[Unit]
+Description=Detect new SSH authorized keys for this user
+
+[Service]
+Type=oneshot
+StateDirectory=lin004-scheduled
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ExecStart=/usr/bin/python3 -B %h/.local/lib/lin004/lin004_collect.py --host %H --account %u --authorized-keys %h/.ssh/authorized_keys --state %S/lin004-scheduled/authorized_keys.json
+StandardOutput=journal
+StandardError=journal

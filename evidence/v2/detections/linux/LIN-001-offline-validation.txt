@@ -1,0 +1,107 @@
+LIN-001 offline validation | 2026-12-01 (America/New_York)
+Python 3.13.5
+58f51e582936a81593639c198811c8a9286c81ae0a5627cebe7c74e4eabf5c5b  detections/linux/tests/lin001_model.py
+1d59b64164593572b1e4be7d220aecd048b91553cf8c4cc5d81b045215310d25  detections/linux/tests/test_lin001.py
+
+Baseline: python3 -B -m unittest discover -s detections/linux/tests -p test_lin001.py -v
+test_bad_records_are_counted_and_other_activity_is_ignored (test_lin001.Lin001Tests.test_bad_records_are_counted_and_other_activity_is_ignored) ... ok
+test_cursor_deduplication (test_lin001.Lin001Tests.test_cursor_deduplication) ... ok
+test_grouping_fields_stay_separate (test_lin001.Lin001Tests.test_grouping_fields_stay_separate) ... ok
+test_separate_bursts_can_qualify (test_lin001.Lin001Tests.test_separate_bursts_can_qualify) ... ok
+test_threshold_and_identical_retries_without_cursor (test_lin001.Lin001Tests.test_threshold_and_identical_retries_without_cursor) ... ok
+test_time_boundary_and_out_of_order_events (test_lin001.Lin001Tests.test_time_boundary_and_out_of_order_events) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+
+Negative control: change THRESHOLD from 5 to 6 in a temporary model and rerun the same suite.
+test_bad_records_are_counted_and_other_activity_is_ignored (test_lin001.Lin001Tests.test_bad_records_are_counted_and_other_activity_is_ignored) ... ok
+test_cursor_deduplication (test_lin001.Lin001Tests.test_cursor_deduplication) ... FAIL
+test_grouping_fields_stay_separate (test_lin001.Lin001Tests.test_grouping_fields_stay_separate) ... ok
+test_separate_bursts_can_qualify (test_lin001.Lin001Tests.test_separate_bursts_can_qualify) ... FAIL
+test_threshold_and_identical_retries_without_cursor (test_lin001.Lin001Tests.test_threshold_and_identical_retries_without_cursor) ... FAIL
+test_time_boundary_and_out_of_order_events (test_lin001.Lin001Tests.test_time_boundary_and_out_of_order_events) ... FAIL
+
+======================================================================
+FAIL: test_cursor_deduplication (test_lin001.Lin001Tests.test_cursor_deduplication)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/lin001-evidence.5tvWWu/test_lin001.py", line 46, in test_cursor_deduplication
+    self.assertEqual(len(detect(records + [failure(cursor="4")])[0]), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_separate_bursts_can_qualify (test_lin001.Lin001Tests.test_separate_bursts_can_qualify)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/lin001-evidence.5tvWWu/test_lin001.py", line 51, in test_separate_bursts_can_qualify
+    self.assertEqual([item.last_seen_us for item in findings], [BASE, BASE + WINDOW_US])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [1800000000000000] != [1800000000000000, 1800000600000000]
+
+Second list contains 1 additional elements.
+First extra element 1:
+1800000600000000
+
+- [1800000000000000]
++ [1800000000000000, 1800000600000000]
+
+======================================================================
+FAIL: test_threshold_and_identical_retries_without_cursor (test_lin001.Lin001Tests.test_threshold_and_identical_retries_without_cursor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/lin001-evidence.5tvWWu/test_lin001.py", line 25, in test_threshold_and_identical_retries_without_cursor
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        detect([failure()] * 5),
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+        ([Finding("linux01", "192.0.2.10", "alice", BASE, BASE, 5)], 0),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Tuples differ: ([], 0) != ([Finding(host='linux01', source_ip='192.0.[103 chars]], 0)
+
+First differing element 0:
+[]
+[Finding(host='linux01', source_ip='192.0.[99 chars]t=5)]
+
+- ([], 0)
++ ([Finding(host='linux01',
++           source_ip='192.0.2.10',
++           account='alice',
++           first_seen_us=1800000000000000,
++           last_seen_us=1800000000000000,
++           failure_count=5)],
++  0)
+
+======================================================================
+FAIL: test_time_boundary_and_out_of_order_events (test_lin001.Lin001Tests.test_time_boundary_and_out_of_order_events)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/lin001-evidence.5tvWWu/test_lin001.py", line 35, in test_time_boundary_and_out_of_order_events
+    self.assertEqual(detect(records), ([expected], 0))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ([], 0) != ([Finding(host='linux01', source_ip='192.0.[103 chars]], 0)
+
+First differing element 0:
+[]
+[Finding(host='linux01', source_ip='192.0.[99 chars]t=5)]
+
+- ([], 0)
++ ([Finding(host='linux01',
++           source_ip='192.0.2.10',
++           account='alice',
++           first_seen_us=1800000000000001,
++           last_seen_us=1800000600000000,
++           failure_count=5)],
++  0)
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+FAILED (failures=4)
+
+Scope: synthetic journal records. Real Debian SSH failure message format remains unverified.

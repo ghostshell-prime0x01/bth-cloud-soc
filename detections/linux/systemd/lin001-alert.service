@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect repeated SSH authentication failure alerts
+
+[Service]
+Type=oneshot
+StateDirectory=lin001
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ExecStart=/bin/bash -o pipefail -c '/usr/bin/journalctl --since "-15 minutes" -t sshd -t sshd-session --no-pager -o json | /usr/bin/python3 -B /opt/lin001/lin001_alert.py --database /var/lib/lin001/alerts.sqlite3'

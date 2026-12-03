@@ -1,0 +1,17 @@
+LIN-003 live sudo validation | 2026-12-01 (America/New_York)
+Detection revision: 5c51eaf
+
+Source: operator-provided output from a replay of the sudo journal on
+Ubuntu Multipass host linux-lab. The test baseline listed ubuntu as
+expected on linux-lab. The test account sudo-probe-a was outside that baseline.
+
+The detector returned exactly one finding:
+  Host: linux-lab
+  Actor: sudo-probe-a
+  Run-as target: root
+  Command: /usr/bin/id -u
+  Timestamp (journal microseconds): 1796172213911792
+
+The output confirms a real accepted sudo-to-root event was detected for
+the unlisted account. There was no finding for ubuntu in the output.
+Cleanup and downstream alert delivery were not verified by this output.

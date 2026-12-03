@@ -1,0 +1,10 @@
+LIN-003 approved host baseline replay | 2026-12-01 (America/New_York)
+
+Source: latest 50 locally readable sudo journal records plus one in-memory synthetic record.
+
+Records sampled: 50
+Eligible on the configured host: 16
+Findings with the approved baseline: 0
+Findings after adding one synthetic unlisted operator: 1
+
+The synthetic record used an unlisted account. No system account or permissions were changed.

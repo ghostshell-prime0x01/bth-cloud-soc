@@ -1,0 +1,35 @@
+let failureThreshold = 5;
+let failureWindow = 10m;
+let successWindow = 5m;
+let evaluationEnd = now();
+let successStart = evaluationEnd - successWindow;
+let authPattern = @"^\s*(Accepted|Failed)\s+(\S+)\s+for\s+(?:invalid user\s+)?(\S+)\s+from\s+([0-9A-Fa-f:.]+)\s+port\s+([0-9]+)(?:\s|$)";
+let sshAuth = materialize(
+    Syslog
+    | where TimeGenerated > successStart - failureWindow and TimeGenerated <= evaluationEnd
+    | where ProcessName in~ ("sshd", "sshd-session", "sshd-auth")
+    | extend DestinationHost = tolower(coalesce(trim(@"\s+", HostName), trim(@"\s+", Computer)))
+    | extend Outcome = extract(authPattern, 1, SyslogMessage),
+             AuthMethod = extract(authPattern, 2, SyslogMessage),
+             Account = extract(authPattern, 3, SyslogMessage),
+             SourceIP = tolower(extract(authPattern, 4, SyslogMessage)),
+             SourcePort = toint(extract(authPattern, 5, SyslogMessage))
+    | where isnotempty(DestinationHost) and isnotempty(Account) and isnotempty(Outcome)
+    | where isnotempty(parse_ipv6(SourceIP))
+    | distinct TimeGenerated, DestinationHost, Account, SourceIP, SourcePort, Outcome, AuthMethod, ProcessID, SyslogMessage
+);
+sshAuth
+| where Outcome == "Accepted" and TimeGenerated > successStart
+| project DestinationHost, Account, SourceIP, SuccessTime = TimeGenerated,
+          SuccessMethod = AuthMethod, SuccessSourcePort = SourcePort,
+          SuccessProcessID = ProcessID, SuccessMessage = SyslogMessage
+| join kind=inner (
+    sshAuth
+    | where Outcome == "Failed"
+    | project DestinationHost, Account, SourceIP, FailureTime = TimeGenerated
+) on DestinationHost, Account, SourceIP
+| where FailureTime > SuccessTime - failureWindow and FailureTime < SuccessTime
+| summarize FailureCount = count(), FirstFailure = min(FailureTime), LastFailure = max(FailureTime)
+    by DestinationHost, Account, SourceIP, SuccessTime, SuccessMethod, SuccessSourcePort, SuccessProcessID, SuccessMessage
+| where FailureCount >= failureThreshold
+| extend TimeGenerated = SuccessTime

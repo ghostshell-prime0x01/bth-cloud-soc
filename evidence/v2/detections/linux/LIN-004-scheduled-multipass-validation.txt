@@ -1,0 +1,31 @@
+LIN-004 automatic collection validation | 2026-12-01 (America/New_York)
+Scheduled collection revision: dadae96
+
+Source: operator-provided systemd timer and user journal output from linux-lab.
+The installation targeted the ubuntu account's authorized_keys file.
+
+2026-12-02 01:13:17 UTC: initial service run finished successfully.
+The collector emitted status initialized and zero findings.
+2026-12-02 01:15:07 UTC: the timer reported its last activation.
+The matching journal entries show the collector emitted status compared
+and zero findings, and systemd finished the service successfully.
+The next run was listed for 01:20 UTC.
+
+This verifies automatic comparison and journal delivery on an unchanged file.
+A previous manual replay validated the positive finding for a new key.
+Positive scheduled test:
+2026-12-02 01:20:01 UTC: comparison returned zero findings after the
+first test key was removed near the scheduled activation.
+2026-12-02 01:25:02 UTC: the service journal recorded one finding for a
+fresh Ed25519 key on linux-lab, account ubuntu, at
+/home/ubuntu/.ssh/authorized_keys. The SHA256 fingerprint exactly matched
+the reference printed from ssh-keygen. The operator waited for the
+scheduled run without manually starting the service. The transcript shows
+the removal command after the finding; no post-removal read was supplied.
+
+Read-only viewer validation (revision caa3d0a)
+The operator piped the linux-lab user journal for 01:20–01:30 UTC into
+the viewer. It returned one row at 2026-12-02 01:25:02.389498 UTC for
+account ubuntu and /home/ubuntu/.ssh/authorized_keys. The fingerprint
+matched the scheduled positive test. Routine service messages and the
+empty comparison in the same window produced no viewer rows.

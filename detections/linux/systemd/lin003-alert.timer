@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the LIN-003 sudo journal export every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,24 @@
+LIN-003 service and timer validation | 2026-12-01 (America/New_York)
+Scheduled runner revision: 342d3e7
+
+Source: operator-provided deployment output from Ubuntu Multipass VM linux-lab.
+Baseline: ubuntu is expected on linux-lab. A temporary account was allowed
+to execute only /usr/bin/id -u as root and generated one test event.
+The deployment preflight used sudo -n true for passwordless sudo.
+
+First manual service run: 1 probe alert, 0 ubuntu alerts.
+Second manual service run: 1 probe alert, 0 ubuntu alerts.
+The unchanged count verifies that replaying the journal did not add a duplicate.
+systemd enabled the timer and listed its next activation at 2026-12-02 01:05 UTC.
+The timer reported its last activation at 2026-12-02 01:05:02 UTC.
+At that timestamp, the service journal shows a successful start and finish.
+The timer listed its next run at 01:10 UTC. Probe cleanup remains unverified.
+
+Read-only viewer validation (revision 82c5940)
+The operator ran the reader on linux-lab against the default deployment database.
+It displayed two alerts, each with the expected root target and /usr/bin/id -u command:
+  2026-12-02 01:04:42.035034 UTC: sudo-probe-b (scheduled deployment probe).
+  2026-12-02 00:43:33.911792 UTC: sudo-probe-a (earlier live sudo probe).
+Both events were within the initial service run's one-hour lookback. The
+deployment check counted only the new probe account. The viewer displayed
+the two distinct events in newest-stored-first order.

@@ -1,0 +1,21 @@
+LIN-001 scheduled alert validation | 2026-12-01 (America/New_York)
+Scheduled collector revision: 93952bb
+
+Source: operator-provided systemd timer and journal output from linux-lab.
+The collector's initial manual run at 01:36:57 UTC completed with
+new_alerts=0 and skipped=0. A temporary verbose loopback SSH listener
+then emitted five explicit Failed publickey records.
+
+On 2026-12-02 at 01:40:04 UTC, lin001-alert.timer activated the service.
+The journal showed new_alerts=1 and skipped=0, followed by successful
+service completion. The timer listed 01:45 UTC as its next activation.
+
+This verifies scheduled ingestion of explicit failures. A follow-up
+read-only SQLite query returned exactly one matching alert for linux-lab,
+ubuntu, and 127.0.0.1, with failure_count=5. Its first and last journal
+timestamps were 1796175473249846 and 1796175553584425 microseconds.
+The timer activated again on 2026-12-02 at 01:45:01 UTC while the
+five failures remained in the 15-minute lookback. The service completed
+successfully with new_alerts=0 and skipped=0. The next run was listed for
+01:50 UTC. The operator issued commands to stop the listener and remove
+the probe key.
