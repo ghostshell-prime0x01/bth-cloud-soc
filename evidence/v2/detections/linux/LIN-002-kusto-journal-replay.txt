@@ -1,0 +1,15 @@
+LIN-002 real journal replay in Kusto | 2026-12-02 (America/New_York)
+
+Five explicit failed public-key authentication records and the subsequent
+successful public-key authentication were captured from a temporary
+loopback OpenSSH listener. The records shared a host, account, and source
+address. The first failure was approximately 100 seconds before success.
+
+The replay adapter selected authentication outcome messages and excluded
+two verbose key-acceptance diagnostics. It mapped the journal timestamp,
+hostname, process identifier, PID, and message into a Syslog datatable.
+The detection query used a fixed evaluation clock at the success timestamp.
+
+Actual Kusto result: exactly 1 alert, FailureCount=5.
+The raw journal and identifying values were kept out of this evidence.
+Azure Syslog ingestion and scheduled Sentinel delivery are unverified.
