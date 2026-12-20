@@ -4,7 +4,7 @@
 > **Phase:** 5.3 — Detection Engineering  
 > **Status:** Candidate / not deployed / not Azure-validated  
 > **Owner:** Ghost Shell Prime  
-> **Detection file:** [`WIN-001-FAILED-LOGONS.kql`](WIN-001-FAILED-LOGONS.kql)
+> **Original fixed-window query:** [`WIN-001-FAILED-LOGONS.kql`](WIN-001-FAILED-LOGONS.kql)
 
 ## Engineering objective
 
@@ -96,6 +96,8 @@ A local Python simulation can validate grouping and threshold expectations, **bu
 
 ## Version 1.1 — Overlapping-Window Candidate
 
+[Active v1.1 query](WIN-001-FAILED-LOGONS-v1.1.kql) · [Fixture runner](tests/win001_fixture.py) · [Sanitized results](../../evidence/v2/detections/windows/WIN-001-local-fixture.txt)
+
 **Problem:** Fixed 10-minute bins can miss repeated
 authentication failures spanning a bin boundary.
 
@@ -110,14 +112,14 @@ boundary-spanning authentication bursts.
 - Possible duplicate results across windows
 - More complex alert suppression and tuning
 
-**Validation status:** Not yet executed in Azure.
+**Local validation** — On December 20, 2026, all 19 Python regression tests
+passed. The local Kusto emulator returned eight findings for 96 synthetic
+events across 15 cases. All eight output fields matched the Python results.
+Each window excludes its start and includes its end. A blank source IP
+forms a group, while a blank host or account excludes the event.
 
-**Next tests:**
-1. Verify KQL syntax and field compatibility.
-2. Confirm threshold behavior with synthetic events.
-3. Test boundary-spanning failures.
-4. Measure duplicate results and query performance.
-5. Validate Sentinel scheduling and incident grouping.
+**Remaining tests** — Verify live field mappings and ingestion, measure
+query performance, and test Sentinel scheduling and incident grouping.
 
 **Rollback:** Retain the original fixed-window query
 until the replacement passes validation.
@@ -139,4 +141,4 @@ Known tradeoffs:
 - Empty source IP handling remains under review.
 - Live KQL behavior and performance remain unvalidated.
 
-Status: Offline design candidate; not production validated.
+Status: Local synthetic validation passed. Azure validation is pending.

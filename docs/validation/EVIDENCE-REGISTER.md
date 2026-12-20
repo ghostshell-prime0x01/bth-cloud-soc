@@ -151,16 +151,17 @@ For each capability in [`CAPABILITY-MATRIX.md`](CAPABILITY-MATRIX.md):
 **Engineering principle:** Evidence should support the claim—not the other way around. V1 screenshots establish historical observations; V2 needs fresh, reproducible validation.
 
 
-## WIN-001 v1.1 — Offline Regression Evidence
+## WIN-001 v1.1 — Local Regression and Kusto Evidence
 
 **Detection:** WIN-001 — Repeated Windows Failed Logons
 
 **Version:** 1.1 (candidate)
 
-**Validation environment:** Local Debian / Python 3
+**Validation environment:** Local Debian / Python 3 / Kusto emulator
 
-**Evidence artifact:**
-`evidence/v2/detections/windows/WIN-001-full-regression.txt`
+**Evidence artifacts:**
+- [Synthetic Kusto results](../../evidence/v2/detections/windows/WIN-001-local-fixture.txt)
+- `evidence/v2/detections/windows/WIN-001-full-regression.txt`
 
 **Validation results:**
 - Baseline detection tests: 3 PASS
@@ -169,6 +170,7 @@ For each capability in [`CAPABILITY-MATRIX.md`](CAPABILITY-MATRIX.md):
 - Deduplication model tests: 5 PASS
 - Total: 19 PASS
 - Python exit status: 0
+- Local Kusto fixture: 15 cases passed, 96 events, eight findings. All eight output fields matched Python.
 
 **Validated behavior:**
 - Detection threshold enforcement in local models
@@ -185,7 +187,7 @@ For each capability in [`CAPABILITY-MATRIX.md`](CAPABILITY-MATRIX.md):
 - Empty source IP handling requires a documented policy.
 - Query performance has not been measured.
 
-**Validation status:** Offline Python model tests passed.
+**Validation status:** Python regression and local synthetic Kusto validation passed.
 Azure KQL execution and Sentinel deployment pending.
 
 

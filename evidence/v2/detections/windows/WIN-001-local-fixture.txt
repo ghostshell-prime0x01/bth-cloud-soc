@@ -1,0 +1,48 @@
+WIN-001 v1.1 | 2026-12-20 | base ea089d2
+Local Kusto emulator and Python 3. Synthetic SecurityEvent data only.
+
+From the repository root, run each suite with python3 -B under
+detections/windows/tests/:
+test_win001.py           3 PASS
+test_win001_extended.py  5 PASS
+test_win001_sliding.py   6 PASS
+test_win001_dedup.py     5 PASS
+Total 19 PASS. All four suites exited 0.
+
+python3 -B detections/windows/tests/win001_fixture.py DATABASE
+Replace DATABASE with the local emulator database name.
+
+96 events, 15 cases, 8 findings per engine. Runner exit 0.
+Each list shows FailureCount per finding. [] means no findings.
+
+Case                             Expected   Python   Kusto
+Four failures                    []         []       []
+Five failures                    [5]        [5]      [5]
+Six failures                     [6]        [6]      [6]
+Across fixed UTC bin boundary    [5]        [5]      [5]
+Exactly ten minutes apart        []         []       []
+Split accounts                   []         []       []
+Split hosts                      []         []       []
+Split source IPs                 []         []       []
+Successful logons only           []         []       []
+Empty source IP                  [5]        [5]      [5]
+Empty host or account            []         []       []
+Overlapping windows              [5]        [5]      [5]
+Two qualifying accounts          [5, 5]     [5, 5]  [5, 5]
+Separate bursts, same entity     [5]        [5]      [5]
+Expired and future events        []         []       []
+
+Checked expected identities, window ends and counts. Python and Kusto
+matched on Host, AccountName, SourceIP, TimeGenerated (window end),
+FailureCount, FirstSeen, LastSeen and LogonTypes (order ignored).
+The runner applies identity and evaluation-range filters around the
+existing Python sliding-window and deduplication models.
+
+Windows advance by one minute and cover (end - 10m, end]. In the overlap
+case the latest qualifying window ended ten minutes before evaluation
+and had five failures, even though an earlier window had six. Separate
+bursts collapsed to one finding for the same entity in a single run.
+
+Kusto returned HTTP 400 for the original block comment. With // comments
+the executable query body was unchanged. Live ingestion, performance,
+scheduled deduplication and Sentinel delivery remain unverified.

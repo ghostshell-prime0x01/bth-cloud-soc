@@ -1,14 +1,11 @@
-
-/*
-WIN-001 v1.1 — Repeated Windows Failed Logons
-Status: Offline design candidate / not deployed
-Source: SecurityEvent
-MITRE ATT&CK: T1110 — Brute Force
-
-Overlapping 10-minute windows evaluated every minute.
-Deduplication selects the latest qualifying window
-per host, account, and source IP per query execution.
-*/
+// WIN-001 v1.1 — Repeated Windows Failed Logons
+// Status: Offline design candidate / not deployed
+// Source: SecurityEvent
+// MITRE ATT&CK: T1110 — Brute Force
+//
+// Overlapping 10-minute windows evaluated every minute.
+// Deduplication selects the latest qualifying window
+// per host, account, and source IP per query execution.
 
 let lookback = 1h;
 let windowSize = 10m;
