@@ -89,14 +89,8 @@ SecurityEvent
         ""
     )
 
-// Preserve records without a complete identity.
-// Deduplicate records with a complete source identity.
-// Initial offline candidate:
-// Preserve every qualifying row until source event identity
-// and deduplication semantics are validated in Azure.
-//
-// EventIdentity is projected for investigation and future
-// deduplication. No rows are removed here.
+// Retain every qualifying row, including repeated complete identities.
+// EventIdentity is for investigation. Only the Python model deduplicates.
 | project
     TimeGenerated,
     Computer,

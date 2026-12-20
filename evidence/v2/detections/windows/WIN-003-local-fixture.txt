@@ -1,0 +1,55 @@
+WIN-003 | 2026-12-20 | base 290a8fb
+Local Python 3 and Kusto emulator. Synthetic SecurityEvent data only.
+
+Regression (python3 -B, detections/windows/tests/)
+test_win003.py                 10 PASS
+test_win003_extended.py         8 PASS
+test_win003_advanced.py         4 PASS
+test_win003_hardening.py        5 PASS
+test_win003_identity.py         5 PASS
+test_win003_kql_contract.py    10 PASS (static)
+All six suites exited 0. Total 42 PASS.
+
+Run from repository root with the local emulator database name:
+python3 -B detections/windows/tests/win003_fixture.py DATABASE
+
+27 input rows across 25 isolated queries. Cases 10-14 substitute three
+synthetic domain SIDs in memory. The other 20 use the empty default.
+PASS requires expected Python count, expected Kusto count and values
+for all 11 projected Kusto fields on every returned row.
+
+Case                         Python  Kusto
+01 Administrators               1      1 PASS
+02 Account Operators            1      1 PASS
+03 Server Operators             1      1 PASS
+04 Print Operators              1      1 PASS
+05 Backup Operators             1      1 PASS
+06 Nonprivileged                0      0 PASS
+07 Renamed group                1      1 PASS
+08 Name alone                   0      0 PASS
+09 Domain default               0      0 PASS
+10 Domain configured            1      1 PASS
+11 Domain wrong scope           0      0 PASS
+12 Enterprise configured        1      1 PASS
+13 Enterprise wrong scope       0      0 PASS
+14 Schema configured            1      1 PASS
+15 Builtin wrong scope          0      0 PASS
+16 Unsupported event            0      0 PASS
+17 Lowercase SID                1      1 PASS
+18 Padded SID                   1      1 PASS
+19 Malformed SID                0      0 PASS
+20 Missing group SID            0      0 PASS
+21 Missing member SID           0      0 PASS
+22 Missing actor                1      1 PASS
+23 Duplicate identity           1      2 PASS
+24 Incomplete identity          2      2 PASS
+25 Expired                      1      0 PASS
+
+Runner exit 0. Each engine returned 16 findings. Counts agreed in 23/25 cases.
+23: Same host, channel and integer record ID. Python removed the repeat.
+    Kusto projected the same EventIdentity twice and retained both rows.
+24: Record ID and channel columns absent. Both engines kept both records.
+    Kusto returned empty EventIdentity and defaulted SourceChannel to Security.
+25: Kusto excluded a 25-hour-old event. Python has no time filter.
+The equal totals mask these two differences. No live telemetry or Azure
+execution was involved.

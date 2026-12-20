@@ -115,6 +115,22 @@ identifiers (SIDs) rather than English display names.
 - Python event-identity deduplication tested.
 - Regression and troubleshooting evidence captured.
 
+### Local Kusto validation
+
+On December 20, 2026, the [fixture runner](tests/win003_fixture.py) passed
+25 synthetic scenarios and checked all 11 projected Kusto fields. Five cases
+used a synthetic domain allowlist in memory. The stored list remains empty.
+
+[Sanitized results](../../evidence/v2/detections/windows/WIN-003-local-fixture.txt)
+show 16 findings per engine. Two cases explain why counts matched in only
+23 of 25 scenarios.
+
+| Input | Python | Kusto |
+|---|---|---|
+| Two rows with the same host, channel and record ID | Keeps one | Projects the same EventIdentity twice |
+| Two rows without record ID or channel | Keeps both | Keeps both with empty EventIdentity |
+| One 25-hour-old event | Keeps it without a time filter | Excludes it under the one-day lookback |
+
 ### Known Limitations
 
 - KQL has not been executed in Microsoft Sentinel.

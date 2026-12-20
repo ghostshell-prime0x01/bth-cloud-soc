@@ -241,7 +241,7 @@ expected results for every case.
 **Engineering documentation:**
 `detections/windows/WIN-003-PRIVILEGED-GROUP-CHANGES.md`
 
-**Validation environment:** Local Debian / Python 3
+**Validation environment:** Local Debian / Python 3 / Kusto emulator
 
 ### Evidence Artifacts
 
@@ -254,6 +254,7 @@ All paths are relative to the repository root.
 | BTH-V2-EV-003-03 | `evidence/v2/detections/windows/WIN-003-identity-tests.txt` | Event identity and deduplication tests |
 | BTH-V2-EV-003-04 | `evidence/v2/detections/windows/WIN-003-hardening-tests.txt` | Malformed telemetry and input validation |
 | BTH-V2-EV-003-05 | `evidence/v2/detections/windows/WIN-003-advanced-tests.txt` | Domain privileged-group scope tests |
+| BTH-V2-EV-003-06 | [Local Kusto results](../../evidence/v2/detections/windows/WIN-003-local-fixture.txt) | 25 synthetic scenarios and 11 projected fields |
 
 Additional baseline and intermediate regression artifacts are
 preserved in `evidence/v2/detections/windows/`.
@@ -306,8 +307,9 @@ development but are not preserved in that final artifact.
 
 ### Evidence Limitations
 
-These artifacts validate local Python behavior and static
-KQL source assumptions.
+All 25 local Kusto scenarios passed. Python and Kusto each returned 16
+findings. Python removed one duplicate that Kusto retained, while the
+one-day Kusto lookback excluded an expired event that Python retained.
 
 They do not establish:
 
