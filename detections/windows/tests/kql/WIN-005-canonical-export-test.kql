@@ -1,5 +1,5 @@
 // WIN-005 — Synthetic normalized-event parity fixture.
-// KQL runtime execution pending.
+// Privilege follows the configured execution principal, independent of the creator.
 // WIN005-001 expects one flagged match at action index 1.
 
 let Fixtures = datatable(
@@ -53,7 +53,7 @@ let Fixtures = datatable(
         "C:\\Program Files\\Example Vendor\\Inventory.exe": false,
         "C:\\Example Shared\\Inventory.exe": true
     }),
-    dynamic({"EXAMPLE\\deployment_operator"),
+    dynamic({"EXAMPLE\\svc_inventory": true}),
 
     "WIN005-002",
     4698,

@@ -1,0 +1,43 @@
+WIN-005 | 2026-12-20 | main 5497f51 | synthetic Event 4698 only
+Local Kusto emulator. No live telemetry or Azure access.
+
+PYTHONDONTWRITEBYTECODE=1 bash detections/windows/tests/run_win005_regression.sh
+Parser 9/9, event contract 5/5, classification 8/8. Total 22/22, exit 0.
+Fresh Python export matched the three saved reference findings.
+
+python3 -B detections/windows/tests/win005_fixture.py DATABASE
+Use the local emulator database name. The original query returned HTTP 400.
+Repairing the malformed WIN005-001 privilege map to identify the configured
+execution user allowed direct execution. The classifier was unchanged.
+
+Full findings compared by ID, including all ten fields and nested matches.
+Canonical query sent as saved. Extra cases replace only the input rows.
+Both comparisons exited 0. Indexes below are zero-based.
+Case                         Python and Kusto        Matches
+WIN005-001                   flagged                 [1]
+WIN005-002                   no_match                []
+WIN005-003                   insufficient_evidence   []
+Writable and privileged      flagged                 [0]
+Protected executable         no_match                []
+Nonprivileged principal      no_match                []
+Unknown writability          insufficient_evidence   []
+Unknown privilege            insufficient_evidence   []
+Missing task                 insufficient_evidence   []
+Malformed task               insufficient_evidence   []
+Duplicate principal IDs      insufficient_evidence   []
+Unresolved context           insufficient_evidence   []
+Unsupported then valid Exec  flagged                 [1]
+Two qualifying actions       flagged                 [0, 1]
+Privileged creator only      no_match                []
+
+Negative control: changing index 1 to 0 in a disposable WIN005-001 result
+produced DIFF WIN005-001 and comparator exit 1 as expected.
+
+XML-001: namespace, context, command and entity decoding verified.
+XML-002: Exec commands retained their relative order. ComHandler was separate.
+Python distinguished Exec/ComHandler/Exec from Exec/Exec/ComHandler.
+Kusto parse_xml returned identical objects for both orders. The second
+Exec has original index 2 versus 1. Mixed action order is lost.
+The runner checks this limitation explicitly. Exit 0 confirms the observation.
+The missing and malformed cases use normalized status inputs. Raw XML to
+ordered action conversion and live Sentinel delivery remain unverified.

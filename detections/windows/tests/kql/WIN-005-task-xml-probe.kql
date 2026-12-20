@@ -1,5 +1,5 @@
 // WIN-005 — Inspect raw TaskContent before defining KQL normalization.
-// Runtime execution pending.
+// parse_xml groups repeated Exec elements. Mixed action indexes cannot be inferred.
 
 datatable(fixture_id: string, task_content: string)
 [
