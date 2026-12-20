@@ -191,8 +191,7 @@ Azure KQL execution and Sentinel deployment pending.
 
 ## WIN-002 — Successful Logon After Repeated Failures
 
-**Status:** Offline Python validation passed;
-KQL candidate not executed.
+**Status:** Python regression and local synthetic Kusto validation passed.
 
 **Evidence directory:**
 `evidence/v2/detections/windows/`
@@ -202,6 +201,8 @@ KQL candidate not executed.
 - `WIN-002-offline-tests.txt`
 - `WIN-002-extended-tests.txt`
 - `WIN-002-identity-tests.txt`
+- `WIN-002-full-regression.txt`
+- `WIN-002-local-fixture.txt`
 
 ### Validation Summary
 
@@ -213,16 +214,14 @@ KQL candidate not executed.
 
 ### Validation Scope
 
-The evidence demonstrates the behavior of the Python
-reference model against synthetic authentication events.
-
-It does not demonstrate successful KQL execution,
-production telemetry ingestion, or Sentinel alert generation.
+The Python model and Kusto emulator each returned four findings across
+nine synthetic cases. Finding counts and FailureCount values matched the
+expected results for every case.
 
 ### Deferred Validation
 
 - Verify SecurityEvent schema and field mappings.
-- Execute and troubleshoot the KQL candidate.
+- Execute the candidate in Azure Log Analytics.
 - Validate correlation against controlled Windows events.
 - Assess duplicate alerts and ingestion latency.
 - Configure Sentinel analytics rule.

@@ -1,0 +1,32 @@
+WIN-002 local validation | 2026-12-20 | base d07d0c2
+Synthetic events only. No Azure access.
+
+Python regression (python3 -B, detections/windows/tests/)
+test_win002.py           10 PASS
+test_win002_extended.py   6 PASS
+test_win002_identity.py   1 PASS
+All three suites exited 0.
+
+Fixture command from repository root (replace DATABASE with local database name)
+python3 -B detections/windows/tests/win002_fixture.py DATABASE
+
+55 synthetic SecurityEvent rows. Each list contains one FailureCount per
+finding. Empty lists mean no findings. Order is ignored, duplicates retained.
+
+Case                  Expected   Python     Kusto
+threshold             [5]        [5]        [5]
+below                 []         []         []
+different_ip          []         []         []
+different_account     []         []         []
+different_host        []         []         []
+boundary (-10m)       []         []         []
+simultaneous (0m)     []         []         []
+duplicate successes   [5, 5]     [5, 5]     [5, 5]
+above                 [6]        [6]        [6]
+
+Local Kusto emulator and Python model PASS. 9 cases, 4 findings each.
+Runner exit 0. Compared case (Host) and FailureCount including multiplicity.
+The emulator rejected the original block comment. After converting the
+header to // comments, the fixture ran the candidate with a synthetic
+SecurityEvent table. The executable query body is unchanged from d07d0c2.
+Live Windows telemetry, Azure schema and Sentinel delivery remain unverified.

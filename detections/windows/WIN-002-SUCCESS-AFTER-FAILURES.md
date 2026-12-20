@@ -104,8 +104,12 @@ synthetic Windows authentication events.
 
 ### KQL Candidate Status
 
-The KQL candidate has been written but has not been
-executed against a Microsoft Sentinel workspace.
+On December 20, 2026, the local Kusto emulator ran the candidate against
+55 synthetic SecurityEvent rows. All nine cases matched the expected
+finding counts and FailureCount values, including two findings for two
+successes at the same timestamp. The [fixture runner](tests/win002_fixture.py)
+and [sanitized results](../../evidence/v2/detections/windows/WIN-002-local-fixture.txt)
+cover local execution only. Sentinel validation remains pending.
 
 The query uses a temporary SuccessRowId to preserve
 distinct successful authentication rows within one
@@ -124,7 +128,7 @@ query execution.
 ### Deployment Status
 
 Offline reference model: Tested
-KQL candidate: Written, not executed
+KQL candidate: Passed local synthetic Kusto validation
 Azure Log Analytics validation: Pending
 Microsoft Sentinel deployment: Pending
 Live incident evidence: Pending

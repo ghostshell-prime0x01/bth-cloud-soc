@@ -1,16 +1,13 @@
-
-/*
-WIN-002 — Successful Logon After Repeated Failures
-Status: Offline candidate / not deployed
-Source: SecurityEvent
-MITRE ATT&CK: T1110 — Brute Force
-
-Detects a successful Windows logon preceded by
-at least five failed logons involving the same
-host, account, and source IP within ten minutes.
-
-KQL execution and schema validation pending Azure.
-*/
+// WIN-002 — Successful Logon After Repeated Failures
+// Status: Offline candidate / not deployed
+// Source: SecurityEvent
+// MITRE ATT&CK: T1110 — Brute Force
+//
+// Detects a successful Windows logon preceded by
+// at least five failed logons involving the same
+// host, account, and source IP within ten minutes.
+//
+// Live SecurityEvent schema validation pending Azure.
 
 let threshold = 5;
 let failureWindow = 10m;
