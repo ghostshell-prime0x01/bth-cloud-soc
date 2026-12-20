@@ -1,0 +1,51 @@
+WIN-004 | 2026-12-20 | main 9791878 | Debian 13
+Local Kusto emulator and Python 3. Synthetic data only.
+
+Regression in a disposable copy of the committed Windows sources and evidence:
+python3 -B detections/windows/tests/run_win004_regression.py --output-dir TEMP_DIR
+  export contract 9, parity unit 15, KQL static 10, ingestion 10,
+  semantic review 5, pipeline integration 6. Summary 55/55, exit 0.
+Model suites (python3 -B under detections/windows/tests/):
+  test_win004.py 27/27, test_win004_parser_contract.py 8/8,
+  test_win004_classification.py 14/14. All exited 0. Total 104/104.
+Negative coverage includes malformed exports, duplicate and missing IDs,
+classification, reason and indicator mismatches. In a separate disposable
+copy with the evidence dependencies present, one injected export contract
+failure returned runner exit 1. The remaining five suites ran and passed.
+
+Local reproduction from the repository root (supply local database name):
+python3 -B detections/windows/tests/win004_fixture.py DATABASE
+13B.9D canonical query SHA-256 verified against the saved checksum:
+7bec38741a611651755e8d3eac94821347e71a632be36c42c49cbc8eba699d8c
+
+Query                           Frozen source     In-memory compatibility variant
+Normalization                   HTTP 400          2/2 XML rows matched
+v0.4 prototype                  HTTP 400          6/6 XML and classification checks
+Canonical export review         HTTP 400          6/6 ingested and matched
+Canonical export test           HTTP 400          6/6 ingested and matched
+
+No frozen query ran successfully unchanged. The runner retries HTTP 400
+with verbatim XML string literals for Windows paths and replaces the regex
+lookahead (?=\s|$) with (?:\s|$) outside capture group 1 where applicable.
+No saved KQL or Python reference outputs were overwritten. Runner exit 0
+means the checked variants passed. It does not certify the original files.
+
+The XML checks compare fixture ID, EventID 7045, service name and image path.
+The prototype also matched Python classifications and indicators. It does
+not project a reason. Both canonical exports independently passed ingestion
+and parity on fixture ID, service name, classification, reason and indicators
+against freshly generated Python results. These queries reuse the same cases.
+
+Fixture      Classification   Canonical reason            Indicators
+WIN004-001   suspicious       detection_indicators        \users\public\
+WIN004-002   no_indicators    no_matching_indicators      none
+WIN004-003   ambiguous        unquoted_executable_path    none
+WIN004-004   suspicious       detection_indicators        \users\public\
+WIN004-005   invalid          malformed_command           none
+WIN004-006   invalid          invalid_image_path          none
+
+Three extra probes passed for each of the three classification variants:
+argument-only path -> no_indicators, quoted path with spaces -> suspicious,
+mixed-case path -> suspicious with both public and temp indicators.
+This covers selected path behavior only. Full Python feature parity,
+including encoded PowerShell, and live Azure Event 7045 remain unverified.
