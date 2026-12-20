@@ -1,0 +1,158 @@
+
+// WIN-004: Suspicious Windows Service Installation
+// BTH Cloud SOC | Version 2 | KQL v0.5 compatibility candidate
+//
+// Status: OFFLINE DESIGN CANDIDATE
+// NOT EXECUTED OR VALIDATED IN MICROSOFT SENTINEL
+//
+// Six baseline cases and eight direct compatibility checks
+// Fixture XML shape is assumed, not verified in Azure.
+
+let SyntheticEvents = datatable(
+    FixtureId:string,
+    EventID:int,
+    Computer:string,
+    EventData:string
+)
+[
+    "WIN004-001", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-A</Data><Data Name="ImagePath">C:\Users\Public\agent.exe</Data></EventData>',
+
+    "WIN004-002", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-B</Data><Data Name="ImagePath">C:\Windows\System32\svchost.exe</Data></EventData>',
+
+    "WIN004-003", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-C</Data><Data Name="ImagePath">C:\Custom Tools\Vendor\service.scr -service</Data></EventData>',
+
+    "WIN004-004", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-D</Data><Data Name="ImagePath">"C:\Users\Public\agent.exe" -service</Data></EventData>',
+
+    "WIN004-005", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-E</Data><Data Name="ImagePath">"C:\Users\Public\agent.exe -service</Data></EventData>',
+
+    "WIN004-006", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-F</Data><Data Name="ImagePath"></Data></EventData>',
+
+    "WIN004-007", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-G</Data><Data Name="ImagePath">C:\Windows\System32\svchost.exe C:\Temp\data.txt</Data></EventData>',
+
+    "WIN004-008", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-H</Data><Data Name="ImagePath">"C:\Users\Public\My Tools\agent.exe" -service</Data></EventData>',
+
+    "WIN004-009", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-I</Data><Data Name="ImagePath">C:\USERS\Public\TeMp\agent.exe</Data></EventData>',
+
+    "WIN004-010", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-J</Data><Data Name="ImagePath">C:\Temp\agent.exe   -service</Data></EventData>',
+
+    "WIN004-011", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-K</Data><Data Name="ImagePath">C:\AppData\agent.exe</Data></EventData>',
+
+    "WIN004-012", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-L</Data><Data Name="ImagePath">C:\Windows\System32\agent.exe.bak</Data></EventData>',
+
+    "WIN004-013", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-M</Data><Data Name="ImagePath">C:\Temp\agent.exe -flag "open</Data></EventData>',
+
+    "WIN004-014", 7045, "FixtureHost",
+    @'<EventData><Data Name="ServiceName">Service-N</Data><Data Name="ImagePath">"" -service</Data></EventData>'
+];
+
+SyntheticEvents
+| where EventID == 7045
+| extend ParsedData = parse_xml(EventData)
+| mv-expand DataItem = ParsedData.EventData.Data
+| extend
+    FieldName = tostring(DataItem["@Name"]),
+    FieldValue = tostring(DataItem["#text"])
+| summarize
+    ServiceName = take_anyif(FieldValue, FieldName == "ServiceName"),
+    ImagePath = take_anyif(FieldValue, FieldName == "ImagePath")
+    by FixtureId, Computer, EventID
+
+| extend Command = trim(@"\s+", ImagePath)
+| extend QuoteCount = strlen(Command) - strlen(replace_string(Command, '"', ''))
+| extend HasMalformedQuotes = QuoteCount % 2 != 0
+
+// Extract quoted executable first.
+| extend QuotedExecutable = extract(
+    '^"([^"]+)"',
+    1,
+    Command
+)
+
+// Extract supported unquoted executable candidates.
+| extend UnquotedExecutable = extract(
+    @"^(.+?\.(?:exe|com|scr))(?:\s|$)",
+    1,
+    Command
+)
+
+| extend Executable = iff(
+    isnotempty(QuotedExecutable),
+    QuotedExecutable,
+    UnquotedExecutable
+)
+
+| extend UnquotedPathWithSpaces = (
+    not(Command startswith '"')
+    and isnotempty(UnquotedExecutable)
+    and UnquotedExecutable contains " "
+)
+
+// Reject malformed or empty commands.
+| extend InvalidCommand = (
+    isempty(Command)
+    or HasMalformedQuotes
+    or isempty(Executable)
+)
+
+// Do not assert path indicators for ambiguous or invalid commands.
+| extend TrustedExecutable = iff(
+    InvalidCommand or UnquotedPathWithSpaces,
+    "",
+    Executable
+)
+
+| extend NormalizedExecutable = tolower(
+    trim(@"\s+", TrustedExecutable)
+)
+
+| extend
+    HasPublicPath = NormalizedExecutable contains @"\users\public\",
+    HasAppDataPath = NormalizedExecutable contains @"\appdata\",
+    HasTempPath = NormalizedExecutable contains @"\temp\",
+    HasTmpPath = NormalizedExecutable contains @"\tmp\"
+
+| extend RawIndicators = pack_array(
+    iff(HasPublicPath, @"\users\public\", ""),
+    iff(HasAppDataPath, @"\appdata\", ""),
+    iff(HasTempPath, @"\temp\", ""),
+    iff(HasTmpPath, @"\tmp\", "")
+)
+
+| extend PathIndicators = set_difference(
+    RawIndicators,
+    dynamic([""])
+)
+
+| extend Classification = case(
+    InvalidCommand, "invalid",
+    UnquotedPathWithSpaces, "ambiguous",
+    array_length(PathIndicators) > 0, "suspicious",
+    "no_indicators"
+)
+
+| project
+    FixtureId,
+    Computer,
+    EventID,
+    ServiceName,
+    ImagePath,
+    Executable,
+    InvalidCommand,
+    UnquotedPathWithSpaces,
+    PathIndicators,
+    Classification
+
+| order by FixtureId asc

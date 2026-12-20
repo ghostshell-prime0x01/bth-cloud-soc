@@ -1,0 +1,49 @@
+WIN-004 v0.5 | 2026-12-20 | main 0a7bc69
+Local Kusto emulator, synthetic Event 7045 XML only.
+Saved v0.5 SHA-256
+c5fdf503bdaa82874177b4d4c791250eb1e298b704fc8216623d03055e826093
+
+From the repository root, replace DATABASE with the local database name.
+python3 -B detections/windows/tests/win004_v05_fixture.py DATABASE
+Two consecutive direct submissions of the saved UTF-8 query passed, exit 0.
+All 14 inputs are in the file. No substitutions or HTTP error fallback.
+Checked the ten-column projection, fixture order, XML fields, status flags,
+indicator sets and extracted executables for valid and ambiguous paths.
+
+ID   Input                         Kusto           Python
+001  Public path                   suspicious      suspicious
+002  Protected path                no_indicators   no_indicators
+003  Unquoted path with spaces     ambiguous       ambiguous
+004  Quoted path and arguments     suspicious      suspicious
+005  Malformed opening quote       invalid         invalid
+006  Empty image path              invalid         invalid
+007  Indicator in argument only    no_indicators   no_indicators
+008  Quoted path with spaces       suspicious      suspicious
+009  Mixed case, two indicators    suspicious      suspicious
+010  Whitespace after .exe         suspicious      suspicious
+011  End of input after .exe       suspicious      suspicious
+012  Unsupported .exe.bak suffix   invalid         no_indicators
+013  Unbalanced argument quotes    invalid         invalid
+014  Empty quoted executable       invalid         invalid
+
+Kusto expectations 6/6 baseline plus 8/8 additional cases. Indicator sets
+matched Python in 14/14 cases. Classifications matched in 13/14. For 012,
+Kusto extracts no executable because .exe is followed by a period. Python
+accepts the first token and finds no monitored path. The runner checks
+both outcomes explicitly. This is a known difference, not full parity.
+
+Regression gates under detections/windows/tests/ (python3 -B):
+run_win004_regression.py --output-dir TEMP_DIR   55/55 (six suites)
+test_win004.py                                  27/27
+test_win004_parser_contract.py                   8/8
+test_win004_classification.py                   14/14
+Total 104/104. All four commands exited 0.
+
+Separate legacy gate: python3 -B detections/windows/tests/win004_fixture.py DATABASE
+The four frozen originals still returned HTTP 400. Their in-memory variants
+passed normalization 2/2, prototype 6/6, review 6/6 and canonical export 6/6.
+Both exports matched all five canonical fields. v0.5 retains the prototype
+schema without a reason field. The legacy runner does not execute v0.5.
+
+Freeze checks: 13B.9D checksum passed. v0.4, historical KQL fixtures,
+Python model and 13B.9L evidence unchanged. No Azure or live validation.

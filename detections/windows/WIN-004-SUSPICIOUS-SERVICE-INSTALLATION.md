@@ -247,3 +247,21 @@ The translation work should:
 I treat the Python model as the reference baseline for this detection. Any future change to supported behavior should be accompanied by a new regression test, updated evidence, and an explicit version or change note rather than silently modifying the frozen candidate.
 
 The specification is complete as a record of the **current offline implementation**. Production readiness remains pending telemetry-schema verification, KQL implementation, live validation, and tuning.
+
+## 12. v0.5 local Kusto compatibility
+
+The [v0.5 query](WIN-004-SUSPICIOUS-SERVICE-INSTALLATION-v0.5.kql) is a separate
+synthetic candidate. It uses verbatim XML literals to preserve Windows paths.
+The unquoted executable regex consumes whitespace or the end of input outside
+capture group 1. The v0.4 output columns and classification order are unchanged.
+
+The [direct runner](tests/win004_v05_fixture.py) sends the saved file twice
+without substitutions or fallback. All six baseline and eight additional cases
+passed in local Kusto. [Sanitized results](../../evidence/v2/detections/windows/WIN-004-v0.5-kusto-validation.txt)
+record one classification difference. For WIN004-012, Kusto rejects the
+unsupported suffix in `agent.exe.bak` as `invalid`. Python accepts the token
+and returns `no_indicators`. Indicator sets agreed in all 14 cases.
+
+The frozen export tests remain separate. They check the canonical reason
+field, which v0.5 does not project. Encoded PowerShell coverage, live Event
+7045 field mapping and Sentinel delivery remain open.
